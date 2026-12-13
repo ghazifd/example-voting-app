@@ -1,0 +1,53 @@
+# Vote image smoke test (pull-request CI)
+
+Workflow: [`.github/workflows/vote-smoke-test.yml`](.github/workflows/vote-smoke-test.yml)
+
+## What the check verifies
+
+On every pull request (opened, new commits, reopened), one job on a GitHub-hosted `ubuntu-24.04` runner:
+
+1. Checks out the code of the PR.
+2. Builds `./vote/Dockerfile` with `./vote` as context, without `--target`, so the Dockerfile's default final stage (gunicorn on port 80) is built.
+3. Starts a container from that new image, publishing container port 80 on host port 8080.
+4. Sends `GET /` every 2 seconds for up to 60 seconds, each request with a 5-second timeout.
+5. **Passes only if the response is HTTP 200.** A connection error, a non-200 code, a crashed container or the timeout fails the job.
+6. On failure, prints the container status and logs before removing the container. The container is always removed.
+
+A green check means: the vote image built from this PR starts and serves its home page.
+A red check means: the build, the startup or the HTTP request failed. Open the failed run and read the **Show container logs** step.
+
+Safety: the workflow uses `pull_request` (not `pull_request_target`), `contents: read` only, no secrets, and it never pushes the image or touches external infrastructure.
+
+## How to rerun it
+
+- **On GitHub:** push a new commit to the PR branch, or open the run in the Actions tab and click **Re-run jobs**.
+- **Locally** (needs Docker), the same steps by hand:
+
+```bash
+docker build --file ./vote/Dockerfile --tag vote-smoke:local ./vote
+docker run --detach --name vote-smoke --publish 8080:80 vote-smoke:local
+for i in $(seq 1 30); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8080/ || true)
+  echo "Attempt $i: HTTP ${code:-000}"; [ "$code" = "200" ] && break; sleep 2
+done
+docker logs vote-smoke
+docker rm --force vote-smoke
+```
+
+## Limitation
+
+The check only proves that the vote container starts and that `GET /` returns 200. It does not submit a vote, so it does not test the Redis connection, the worker, the database or the result app. A change that breaks voting (the POST path) but still renders the home page would pass.
+
+Other notes: `actions/checkout` builds the PR's merge commit with the target branch (GitHub's default for `pull_request`), and host port 8080 is fixed, which is fine on a fresh hosted runner.
+
+## Tested versions
+
+- Baseline commit: `63e9150ca17af4ed05880d4245e486481f73fcb4`
+- Final commit on `assessment-ci`: `<fill in>`
+- Runner: GitHub-hosted `ubuntu-24.04`
+- Docker: `<fill in from the "Record commit and tool versions" step>`
+- PR with the passing check: `<link to the PR in your fork>`
+
+## Problems found during development
+
+`<Describe any failure you hit, whether it came from the application, Docker configuration, container startup or the CI check itself, and what you changed. If nothing failed, say so and describe how you checked that a failure turns the job red (see below).>`
