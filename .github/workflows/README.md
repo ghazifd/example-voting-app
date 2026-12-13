@@ -54,6 +54,8 @@ The check passed on the first run against the unchanged vote app, so I broke the
 
 In commit `f46650a` I changed the gunicorn entrypoint in `vote/Dockerfile` from `app:app` to `app:missing`. The image still built successfully, which is exactly the case a build-only check would miss. The container then exited at startup, and the job failed in the wait step with "Container stopped before serving traffic". The **Show container logs** step showed gunicorn's error about the missing attribute, so the cause was a container startup problem, not the CI check itself.
 
-Failed run: RED_RUN_LINK
+Failed run: https://github.com/ghazifd/example-voting-app/actions/runs/49174129540/job/151271569748
 
-I reverted that change in commit `REVERT_COMMIT`, and the check passed again. The final pull request only adds the workflow and this README.
+I reverted that change in commit `4b85bb5`, and the check passed again. The final pull request only adds the workflow and this README.
+
+The fork also contains the upstream project's own workflow, **Build Vote** (`call-docker-build-vote.yaml`). It runs on pull requests too and failed with "Username and password required", because it logs in to Docker Hub and the fork has no Docker Hub credentials. That failure is unrelated to this check. I disabled that workflow in my fork's Actions settings instead of editing or deleting its file, so the pull request contains no unrelated changes.
