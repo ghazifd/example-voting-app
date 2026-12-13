@@ -43,7 +43,7 @@ Other notes: `actions/checkout` builds the PR's merge commit with the target bra
 ## Tested versions
 
 - Baseline commit: `63e9150ca17af4ed05880d4245e486481f73fcb4`
-- Final commit on `assessment-ci`: `<fill in>`
+- Final commit on `assessment-ci`:
 - Runner: GitHub-hosted `ubuntu-24.04`
 - Docker: `<fill in from the "Record commit and tool versions" step>`
 - PR with the passing check: `<link to the PR in your fork>`
