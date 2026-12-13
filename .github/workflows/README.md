@@ -1,6 +1,6 @@
 # Vote image smoke test (pull-request CI)
 
-Workflow: [`.github/workflows/vote-smoke-test.yml`](.github/workflows/vote-smoke-test.yml)
+Workflow: [`vote-smoke-test.yml`](vote-smoke-test.yml)
 
 ## What the check verifies
 
@@ -43,11 +43,17 @@ Other notes: `actions/checkout` builds the PR's merge commit with the target bra
 ## Tested versions
 
 - Baseline commit: `63e9150ca17af4ed05880d4245e486481f73fcb4`
-- Final commit on `assessment-ci`:
+- Final commit: the latest commit of `assessment-ci` in the pull request below (the commit that adds this README)
 - Runner: GitHub-hosted `ubuntu-24.04`
-- Docker: `<fill in from the "Record commit and tool versions" step>`
-- PR with the passing check: `<link to the PR in your fork>`
+- Docker: `DOCKER_VERSION`
+- Pull request: https://github.com/ghazifd/example-voting-app/pull/1
 
 ## Problems found during development
 
-`<Describe any failure you hit, whether it came from the application, Docker configuration, container startup or the CI check itself, and what you changed. If nothing failed, say so and describe how you checked that a failure turns the job red (see below).>`
+The check passed on the first run against the unchanged vote app, so I broke the image on purpose to confirm it fails for the right reason.
+
+In commit `f46650a` I changed the gunicorn entrypoint in `vote/Dockerfile` from `app:app` to `app:missing`. The image still built successfully, which is exactly the case a build-only check would miss. The container then exited at startup, and the job failed in the wait step with "Container stopped before serving traffic". The **Show container logs** step showed gunicorn's error about the missing attribute, so the cause was a container startup problem, not the CI check itself.
+
+Failed run: RED_RUN_LINK
+
+I reverted that change in commit `REVERT_COMMIT`, and the check passed again. The final pull request only adds the workflow and this README.
