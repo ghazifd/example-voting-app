@@ -49,13 +49,13 @@ jobs:
           while (( SECONDS < deadline )); do
             attempt=$(( attempt + 1 ))
 
-            # Stop early if the container has already crashed.
+            
             if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" != "true" ]; then
               echo "::error::Container stopped before serving traffic (exit code $(docker inspect -f '{{.State.ExitCode}}' "$CONTAINER"))."
               exit 1
             fi
 
-            # A connection failure gives code 000 and never counts as a pass.
+            
             code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 "$url" || true)
             echo "Attempt ${attempt}: HTTP ${code:-000}"
 
