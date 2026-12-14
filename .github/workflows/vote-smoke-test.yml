@@ -1,11 +1,3 @@
-# Pull-request check: build the vote image and prove it actually serves HTTP.
-#
-# Pass  = the image built from this PR starts and GET / returns HTTP 200
-#         within the timeout.
-# Fail  = the build fails, the container exits, or / does not return 200
-#         in time. Container logs are printed in the "Show container logs"
-#         step of the failed run.
-
 name: Vote image smoke test
 
 on:
